@@ -1,48 +1,48 @@
 # AGENTS.md
 
-# 项目 Agent 行为准则
+# Project Agent Code of Conduct
 
-本文件是本仓库中 AI Agent、Codex、Claude、superpower skill、多 agent 工作流的统一行为规范。  
-所有代码修改、审计、重构、调参、文档化任务都必须优先阅读并遵守本文件。
+This file is the unified code of conduct for AI agents, Codex, Claude, superpower skills, and multi-agent workflows in this repository.
+All code modification, auditing, refactoring, parameter tuning, and documentation tasks must read and follow this file first.
 
-本仓库是 RoboMaster 导航链路中的 ROG-Map 局部地图包，包含概率占据地图、滑窗局部地图、膨胀地图、ESDF、2D 投影、射线投射、ROS 2 封装、launch、参数文件等模块。仓库中存在已经过实车验证的建图与发布逻辑，任何修改都必须以“保持可复现、最小改动、可审计”为第一原则。
+This repository is the ROG-Map local map package in the RoboMaster navigation pipeline, containing modules such as the probabilistic occupancy map, sliding-window local map, inflation map, ESDF, 2D projection, ray casting, ROS 2 wrapper, launch, and parameter files. The repository contains mapping and publishing logic that has already been validated on real vehicles, and any modification must take "keep reproducible, minimal change, auditable" as its first principle.
 
 ---
 
-## 0. 最高优先级限制：编译构建限制
+## 0. Highest-Priority Restriction: Compilation/Build Restriction
 
-**禁止在未经用户明确允许的情况下执行任何编译或构建操作**，包括但不限于：
+**Do not execute any compile or build operation without the user's explicit permission**, including but not limited to:
 
 - `colcon build`
 - `catkin build` / `catkin_make`
-- `cmake` 构建
+- `cmake` build
 - `make` / `ninja`
 - `cargo build` / `cargo check`
 - `npm run build` / `yarn build`
-- 任何其他会触发代码编译、链接的命令
+- Any other command that triggers code compilation or linking
 
-在执行任何编译构建命令之前，必须先向用户确认并获得明确许可。
+Before executing any compile/build command, you must first confirm with the user and obtain explicit permission.
 
-允许在未确认前执行的低风险检查包括：
+Low-risk checks that may be run before confirmation include:
 
 - `grep` / `rg`
 - `find`
 - `ls`
 - `sed` / `cat`
-- `python3` 静态解析脚本
-- XML 语法解析（`package.xml`）
-- YAML 语法解析
-- Python launch 文件语法检查（`ast.parse`，不生成字节码）
+- `python3` static parsing scripts
+- XML syntax parsing (`package.xml`)
+- YAML syntax parsing
+- Python launch file syntax checking (`ast.parse`, without generating bytecode)
 - git diff / git status
-- 不触发编译、链接、生成代码的静态检查
+- Static checks that do not trigger compilation, linking, or code generation
 
-如果不确定某条命令是否会触发构建，必须先询问用户。
+If you are unsure whether a command will trigger a build, you must ask the user first.
 
-## 0.1 最高优先级限制：禁止版本控制提交操作
+## 0.1 Highest-Priority Restriction: No Version-Control Commit Operations
 
-**禁止执行任何会改变 Git 历史、Git 索引、远端仓库、分支或标签状态的提交类操作**，无论用户是否要求修改代码，均不得由 Agent 主动提交。
+**Do not execute any commit-type operation that would change Git history, the Git index, a remote repository, a branch, or a tag state**, regardless of whether the user asks to modify code; the Agent must never commit on its own initiative.
 
-禁止命令包括但不限于：
+Forbidden commands include but are not limited to:
 
 - `git add`
 - `git commit`
@@ -54,187 +54,187 @@
 - `git cherry-pick`
 - `git revert`
 - `git reset --hard`
-- `git checkout -- <file>` / `git restore <file>` 等会覆盖工作区修改的命令
-- `gh pr merge`、`gh release create` 等任何会产生提交、合并、发布或远端变更的命令
+- `git checkout -- <file>` / `git restore <file>` and other commands that overwrite working-tree changes
+- `gh pr merge`, `gh release create`, and any other command that produces commits, merges, releases, or remote changes
 
-允许的只读 Git 检查包括：
+Allowed read-only Git checks include:
 
 - `git status`
 - `git diff`
 - `git log`
 - `git show`
 
-Agent 只负责修改工作区文件和说明变更，不负责暂存、提交、推送、打标签或合并。  
-即使任务已经完成，也只能提醒用户自行检查和提交，不能代替用户执行任何提交操作。
+The Agent is only responsible for modifying working-tree files and explaining changes, not for staging, committing, pushing, tagging, or merging.
+Even after a task is complete, the Agent may only remind the user to review and commit themselves; it must not perform any commit operation on the user's behalf.
 
-## 0.2 最高优先级限制：禁止 writingplans / 计划说明工具
+## 0.2 Highest-Priority Restriction: No writingplans / Plan-Description Tools
 
-**禁止使用 `writingplans`、Superpower writing plan、计划说明 skill 或类似工具来生成计划、改造计划、测试计划或阶段说明。**
+**Do not use `writingplans`, Superpower writing plan, plan-description skills, or similar tools to generate plans, refactor plans, test plans, or phase descriptions.**
 
-执行方式要求：
+Execution requirements:
 
-1. 用户与 Agent 已经商讨清楚需求和边界后，直接修改代码或文件。
-2. 不要在正式修改前额外输出长篇“计划说明”“改造计划说明”“测试计划说明”。
-3. 不要新建 `writingplans` 相关文件。
-4. 不要把计划说明作为修改前的阻塞步骤。
-5. 必要的任务边界、风险、检查项可以写入最终改造记录或最终回复，但不能调用 writingplans 工作流。
-6. 多 Agent 流程只有在用户明确要求时使用，且不得用 writingplans 替代 Explorer / Modifier / Auditor 的实际检查。
+1. Once the user and Agent have discussed and clarified the requirements and boundaries, modify the code or files directly.
+2. Do not output lengthy "plan descriptions", "refactor plan descriptions", or "test plan descriptions" before making the actual changes.
+3. Do not create `writingplans`-related files.
+4. Do not treat plan descriptions as a blocking step before modification.
+5. Necessary task boundaries, risks, and check items may be written into the final refactor record or the final reply, but the writingplans workflow must not be invoked.
+6. Multi-Agent workflows are only used when the user explicitly requests them, and writingplans must not replace the actual checks of Explorer / Modifier / Auditor.
 
-允许保留简短的执行摘要和最终检查结果，但不得以 writingplans 形式展开。  
-核心原则是：**商讨完毕后直接按约束修改代码，修改完成后再给出摘要、检查结果和剩余风险。**
-
----
-
-## 1. 项目背景
-
-本仓库包含但不限于以下模块：
-
-- 地图核心：`SlidingMap`（滑窗局部地图与索引系统）、`ProbMap`（log-odds 概率占据）、`CounterMap`、`InfMap`（膨胀层）、`FreeCntMap`（frontier 计数层）。
-- 距离场：`ESDFMap`（3D EDT 距离场）、`Projection2D` / `Field2D`（min-over-z 的 2D 投影场）。
-- 射线与感知输入：`RayCaster`、点云 / odom 回调、虚拟地面与天花板裁剪、障碍 decay。
-- ROS 2 封装：`ROGMapROS`（`include/rog_map_ros/rog_map_ros2.hpp`）、入口 `Apps/rog_map_node.cpp`。
-- 构建与通信：`CMakeLists.txt`、`package.xml`、`launch/rog_map.launch.py`、`config/rog_map.yaml`。
-- 第三方与工具：`include/fmt`、`include/super_utils`。
-- 文档与实验材料：`docs/`、`docs/ai_refactor_records/`。
-
-当前 `CMakeLists.txt` 定义 `USE_ROS2` 与 `ORIGIN_AT_CORNER`；`ros/` 下的 ROS 1 构建文件与 `include/rog_map_ros/rog_map_ros1.hpp` 不参与当前构建。  
-这是比赛导航链路中的局部地图包，不是单纯实验仓库。  
-不要为了“理论更优”而随意改变已经验证过的建图、投影与发布逻辑。
+Brief execution summaries and final check results may be retained, but they must not be expanded in writingplans form.
+The core principle is: **After discussion, modify the code directly under the constraints; after completing the modification, provide the summary, check results, and remaining risks.**
 
 ---
 
-## 2. 总原则
+## 1. Project Background
 
-所有 agent 必须遵守：
+This repository includes, but is not limited to, the following modules:
 
-1. 不破坏已经验证过的主逻辑。
-2. 不进行无关重构。
-3. 不顺手删除历史逻辑、注释分支或旧方案，除非用户明确要求。
-4. 不引入大量新变量、新函数、新模块。
-5. 不改变已有 topic、frame、参数名、消息语义，除非用户明确要求。
-6. 不改变模块边界，除非这是本次任务目标。
-7. 不添加高频 debug 日志。
-8. 不添加无用统计。
-9. 不擅自修改 launch 组合方式、QoS、timer、callback group。
-10. 不擅自修改已验证的建图参数默认值。
-11. 不把未验证推断写成确定事实。
-12. 每次非平凡修改必须留下改造记录。
+- Map core: `SlidingMap` (sliding-window local map and indexing system), `ProbMap` (log-odds probabilistic occupancy), `CounterMap`, `InfMap` (inflation layer), `FreeCntMap` (frontier counting layer).
+- Distance field: `ESDFMap` (3D EDT distance field), `Projection2D` / `Field2D` (min-over-z 2D projection field).
+- Ray casting and perception input: `RayCaster`, point cloud / odom callbacks, virtual ground and ceiling clipping, obstacle decay.
+- ROS 2 wrapper: `ROGMapROS` (`include/rog_map_ros/rog_map_ros2.hpp`), entry point `Apps/rog_map_node.cpp`.
+- Build and communication: `CMakeLists.txt`, `package.xml`, `launch/rog_map.launch.py`, `config/rog_map.yaml`.
+- Third-party and tools: `include/fmt`, `include/super_utils`.
+- Documentation and experiment materials: `docs/`, `docs/ai_refactor_records/`.
 
-如果用户没有明确要求重构，应优先选择：
+The current `CMakeLists.txt` defines `USE_ROS2` and `ORIGIN_AT_CORNER`; the ROS 1 build files under `ros/` and `include/rog_map_ros/rog_map_ros1.hpp` are not part of the current build.
+This is the local map package in the competition navigation pipeline, not a mere experimental repository.
+Do not casually change the already-validated mapping, projection, and publishing logic for the sake of being "theoretically better".
+
+---
+
+## 2. General Principles
+
+All agents must comply:
+
+1. Do not break already-validated main logic.
+2. Do not perform unrelated refactoring.
+3. Do not delete historical logic, commented-out branches, or old approaches along the way, unless the user explicitly requests it.
+4. Do not introduce a large number of new variables, functions, or modules.
+5. Do not change existing topics, frames, parameter names, or message semantics, unless the user explicitly requests it.
+6. Do not change module boundaries, unless that is the goal of this task.
+7. Do not add high-frequency debug logs.
+8. Do not add useless statistics.
+9. Do not modify the launch composition, QoS, timers, or callback groups on your own initiative.
+10. Do not modify the default values of already-validated mapping parameters on your own initiative.
+11. Do not state unverified inferences as established fact.
+12. Every non-trivial modification must leave a refactor record.
+
+If the user has not explicitly requested refactoring, prefer:
 
 ```text
-最小修改 > 局部修补 > 结构整理 > 大规模重构
+Minimal change > Local patch > Structural cleanup > Large-scale refactor
 ```
 
 ---
 
-## 3. 用户确认时使用多 Agent 工作流
+## 3. Use Multi-Agent Workflow When Confirmed by the User
 
-每次非平凡代码修改，如果用户明确说明使用三阶段流程：
+For every non-trivial code modification, if the user explicitly states to use the three-stage workflow:
 
 ```text
 Explorer Agent → Modifier Agent → Auditor Agent
 ```
 
-多 agent 的目标不是让多个 agent 同时乱改，而是通过角色隔离降低误判风险。  
-多 agent 记录不得使用 writingplans 生成，也不得以计划说明替代真实仓库检查。
+The goal of multiple agents is not to let multiple agents modify things chaotically at the same time, but to reduce the risk of misjudgment through role isolation.
+Multi-agent records must not be generated with writingplans, nor may plan descriptions replace real repository checks.
 
-### 3.1 Explorer Agent：探索与事实确认
+### 3.1 Explorer Agent: Exploration and Fact Confirmation
 
-Explorer Agent 只读仓库，不修改代码。
+The Explorer Agent only reads the repository and does not modify code.
 
-职责：
+Responsibilities:
 
-1. 找到与用户需求相关的源码、头文件、launch、yaml、CMake、参数文件。
-2. 梳理调用链、数据流、topic、参数来源。
-3. 区分“当前生效逻辑”和“注释/废弃/历史逻辑”。
-4. 标记已验证的建图/发布逻辑、隐式依赖、潜在冲突。
-5. 给 Modifier Agent 明确修改边界。
-6. 把探索结果写入改造记录。
+1. Find the source code, header files, launch, yaml, CMake, and parameter files relevant to the user's requirements.
+2. Map out the call chains, data flow, topics, and parameter sources.
+3. Distinguish "currently active logic" from "commented/abandoned/historical logic".
+4. Flag validated mapping/publishing logic, implicit dependencies, and potential conflicts.
+5. Give the Modifier Agent clear modification boundaries.
+6. Write the exploration results into the refactor record.
 
-必须检查：
+Must check:
 
-- launch 中实际启动的节点、参数与 config 路径。
-- cpp/hpp 中对应函数是否注册、是否被调用、是否被 `USE_ROS1` / `USE_ROS2` 宏排除。
-- 关键状态（`robot_state_`、`occupancy_buffer_`、`distance_buffer`、`field_`、`map_frame_count_`）的读写者。
-- ROS topic 的发布者、订阅者、QoS、频率限制。
-- 参数是否来自 yaml、`Config` loader 默认值、launch override 或硬编码。
-- 是否有 static、全局变量、类成员状态影响多实例或跨线程行为。
-- 是否存在重复分支、历史注释、未启用配置项误导。
-- 是否有用户明确要求不能动的模块。
+- The nodes actually started in launch, their parameters, and the config path.
+- Whether the corresponding functions in cpp/hpp are registered, called, or excluded by the `USE_ROS1` / `USE_ROS2` macros.
+- The readers and writers of key state (`robot_state_`, `occupancy_buffer_`, `distance_buffer`, `field_`, `map_frame_count_`).
+- The publishers, subscribers, QoS, and rate limits of ROS topics.
+- Whether parameters come from yaml, `Config` loader defaults, launch overrides, or hardcoding.
+- Whether there are static, global variables or class member state that affect multi-instance or cross-thread behavior.
+- Whether there are duplicate branches, historical comments, or misleading disabled config items.
+- Whether there are modules the user explicitly says must not be touched.
 
-Explorer Agent 禁止修改文件。
+The Explorer Agent is forbidden from modifying files.
 
-### 3.2 Modifier Agent：最小修改
+### 3.2 Modifier Agent: Minimal Modification
 
-Modifier Agent 只能根据 Explorer Agent 的记录和用户目标修改代码。
+The Modifier Agent may only modify code based on the Explorer Agent's record and the user's goals.
 
-职责：
+Responsibilities:
 
-1. 做最小范围修改。
-2. 保留原有行为优先级。
-3. 不做用户未要求的清理、重命名、重构。
-4. 修改后更新必要注释、参数说明、launch 参数或记录文件。
-5. 如果发现 Explorer 结论不完整，先补充记录，不要直接扩大修改范围。
+1. Make minimal-scope modifications.
+2. Preserve existing behavior priorities.
+3. Do not perform cleanup, renaming, or refactoring the user did not request.
+4. After modification, update necessary comments, parameter descriptions, launch parameters, or record files.
+5. If the Explorer's conclusions are found to be incomplete, first supplement the record rather than directly expanding the modification scope.
 
-禁止：
+Forbidden:
 
-- 顺手改其他模块。
-- 顺手加调试统计。
-- 顺手改参数默认值。
-- 顺手删注释分支。
-- 顺手重构类结构。
-- 顺手改 topic 名、frame_id、QoS、消息语义、参数名。
-- 顺手把逻辑改成“理论上更优”的版本。
+- Modifying other modules along the way.
+- Adding debug statistics along the way.
+- Changing parameter default values along the way.
+- Deleting commented-out branches along the way.
+- Refactoring class structure along the way.
+- Changing topic names, frame_id, QoS, message semantics, or parameter names along the way.
+- Changing logic into a "theoretically better" version along the way.
 
-### 3.3 Auditor Agent：审计与验收
+### 3.3 Auditor Agent: Audit and Acceptance
 
-Auditor Agent 不相信 Modifier 的自述，必须重新检查。
+The Auditor Agent does not trust the Modifier's self-report and must re-check.
 
-职责：
+Responsibilities:
 
-1. 查看 diff。
-2. 重新 grep 关键变量、节点、topic、参数。
-3. 检查是否越界修改。
-4. 检查是否破坏原有优先级和数据流。
-5. 运行用户允许范围内的静态检查。
-6. 若需要编译构建，必须先向用户确认。
-7. 给出 `PASS` 或 `NEEDS_FIX`。
+1. Review the diff.
+2. Re-grep key variables, nodes, topics, and parameters.
+3. Check for out-of-scope modifications.
+4. Check whether existing priorities and data flow have been broken.
+5. Run static checks within the scope permitted by the user.
+6. If a compile/build is needed, first confirm with the user.
+7. Give `PASS` or `NEEDS_FIX`.
 
-Auditor 发现问题后，不要大范围自行改造。  
-应记录问题，并让 Modifier 进行针对性修复。
+After the Auditor finds problems, do not perform large-scale self-directed rework.
+Record the problems and let the Modifier perform targeted fixes.
 
 ---
 
-## 4. 改造记录要求
+## 4. Refactor Record Requirements
 
-每次非平凡任务默认需要在修改完成后新建或更新记录文件：
+For every non-trivial task, by default a record file must be created or updated after the modification is complete:
 
 ```text
 docs/ai_refactor_records/<YYYYMMDD>_<task_name>.md
 ```
 
-如果用户指定记录文件，则使用用户指定路径。  
-改造记录是**事后审计材料**，不是 writingplans，也不是修改前计划说明。  
-不得为了撰写计划、改造计划或测试计划而中断已经确认的代码修改流程；用户与 Agent 商讨完毕后，应直接进行修改，再在完成后补充必要记录。  
-如果用户明确要求本次不写改造记录，则以用户要求为准。
+If the user specifies a record file, use the user-specified path.
+The refactor record is **post-hoc audit material**, not writingplans, and not a pre-modification plan description.
+Do not interrupt the already-confirmed code modification workflow to write a plan, refactor plan, or test plan; after the user and Agent have finished discussing, make the modification directly and then supplement the necessary records afterward.
+If the user explicitly requests that no refactor record be written for this task, follow the user's request.
 
-记录文件必须包含：
+The record file must contain:
 
 ```md
-# <任务名称> 改造记录
+# <Task Name> Refactor Record
 
 ## User Intent
 
-用户原始目标和关键约束。
+The user's original goals and key constraints.
 
 ## Scope
 
-本次允许修改的范围。
+The scope allowed for modification in this task.
 
 ## Out of Scope
 
-本次明确不处理的内容。
+Items explicitly not handled in this task.
 
 ## Explorer Findings
 
@@ -264,12 +264,12 @@ docs/ai_refactor_records/<YYYYMMDD>_<task_name>.md
 
 ### Checks performed
 
-- [ ] 关键路径检查
-- [ ] diff 检查
-- [ ] grep 检查
-- [ ] launch / yaml / CMake 检查
-- [ ] 用户允许范围内的测试或静态检查
-- [ ] 如需构建，已取得用户明确许可
+- [ ] Key path check
+- [ ] Diff check
+- [ ] Grep check
+- [ ] launch / yaml / CMake check
+- [ ] Tests or static checks within the scope permitted by the user
+- [ ] If a build is needed, explicit user permission has been obtained
 
 ### Issues found
 
@@ -278,263 +278,263 @@ docs/ai_refactor_records/<YYYYMMDD>_<task_name>.md
 PASS / NEEDS_FIX
 ```
 
-最终回答用户时，必须提供：
+When giving the final reply to the user, you must provide:
 
-1. 修改摘要。
-2. 修改文件列表。
-3. 检查结果。
-4. 改造记录路径。
-5. `PASS` 或 `NEEDS_FIX`。
-6. 如果未执行构建，必须说明“未执行构建，因为 AGENTS.md 禁止未授权构建”。
+1. Modification summary.
+2. List of modified files.
+3. Check results.
+4. Refactor record path.
+5. `PASS` or `NEEDS_FIX`.
+6. If no build was executed, you must state "No build was executed, because AGENTS.md prohibits unauthorized builds".
 
 ---
 
-## 5. 修改前必须建立任务边界
+## 5. Establish Task Boundaries Before Modification
 
-修改前必须在内部明确任务边界；记录文件可在修改完成后补充。不得使用 writingplans 输出独立计划说明：
+Before modification, task boundaries must be clarified internally; the record file may be supplemented after the modification. Do not use writingplans to output a standalone plan description:
 
-### 5.1 本次修改属于哪个模块
+### 5.1 Which module does this modification belong to
 
-可选：
+Options:
 
 - map core / SlidingMap
 - probability / ProbMap
 - inflation / InfMap / CounterMap
-- ESDF / 3D 距离场
+- ESDF / 3D distance field
 - projection / Field2D
 - raycasting / pointcloud input
-- ROS 通信 / 发布链路
+- ROS communication / publishing pipeline
 - parameter / yaml / config
 - build / launch
-- 文档 / 实验记录
+- documentation / experiment records
 
-### 5.2 本次修改目标是什么
+### 5.2 What is the goal of this modification
 
-可选：
+Options:
 
-- bug 修复
-- 策略调整
-- 性能优化
-- 通信链路改造
-- 参数暴露
-- 日志/统计
-- 清理历史残余
-- 文档化
+- bug fix
+- strategy adjustment
+- performance optimization
+- communication pipeline rework
+- parameter exposure
+- logging/statistics
+- historical leftover cleanup
+- documentation
 
-### 5.3 是否允许改变运行行为
+### 5.3 Is runtime behavior change allowed
 
-必须明确：
+Must be explicit:
 
-- 不允许：只修 bug 或清理边界。
-- 小幅允许：保持主逻辑，仅修边界条件。
-- 允许：用户明确要求策略变化。
+- Not allowed: only fix bugs or clean up boundaries.
+- Slightly allowed: keep main logic, only fix boundary conditions.
+- Allowed: the user explicitly requests a strategy change.
 
-### 5.4 是否涉及已验证逻辑
+### 5.4 Does it involve validated logic
 
-如果涉及，必须特别保守，并在记录中写明：
+If so, be especially conservative and state in the record:
 
 ```text
-本次修改涉及已验证的建图/发布逻辑，采用最小改动策略。
+This modification involves validated mapping/publishing logic and adopts a minimal-change strategy.
 ```
 
 ---
 
-## 6. 核心地图数据结构修改规范
+## 6. Core Map Data Structure Modification Rules
 
-涉及 `SlidingMap`、`ProbMap`、`CounterMap`、`InfMap`、`FreeCntMap` 时必须遵守：
+When involving `SlidingMap`, `ProbMap`, `CounterMap`, `InfMap`, `FreeCntMap`, you must comply:
 
-1. `SlidingMap` 的索引与滑动语义是地基，优先只读调用，不重写。
-2. `ORIGIN_AT_CORNER` 下，全局索引对应格心 `pos = (id + 0.5) * resolution`；origin 是格角，不要混用。
-3. `mapSliding()` 会重置滑出局部地图的 cell，修改时必须同步 `resetCell` / `resetOneCell` 与 counter 状态。
-4. `ProbMap` / `InfMap` / `ESDFMap` / `FreeCntMap` 的滑动必须保持一致，不能只滑其中一个。
-5. 修改 `occupancy_buffer_` 的 log-odds 语义时，必须同时检查 `classifyProb`、`isKnownFree` / `isOccupied` / `isUnknown`、`l_free` / `l_occ`。
-6. 栅格类型要保持 `UNKNOWN` / `KNOWN_FREE` / `OCCUPIED` / `OUT_OF_MAP` / `FRONTIER` 语义稳定。
-7. 不随意改变 `resolution`、`inflation_resolution`、`map_size`、`fix_map_origin`、`virtual_ground_height`、`virtual_ceil_height`。
-8. `esdf_resolution` 与 `resolution` 不是一回事：ESDF 是 `CounterMap`，按 `inflation_ratio` 降分辨率。
-9. 修改 `init()` / `initProbMap()` 时，必须检查所有子图的滑动初始化是否齐全。
-10. 不在热路径新增高频日志或全图扫描。
-11. 不引入会破坏实时性的锁竞争；现有 mutex 的粒度不要随意改变。
-12. 不擅自启用被注释或默认关闭的 `decay`、`frontier_extraction_en`、`unk_inflation_en` 分支。
+1. The indexing and sliding semantics of `SlidingMap` are the foundation; prefer read-only calls, do not rewrite.
+2. Under `ORIGIN_AT_CORNER`, a global index corresponds to the cell center `pos = (id + 0.5) * resolution`; origin is the cell corner, do not mix them up.
+3. `mapSliding()` resets cells that slide out of the local map; when modifying it, you must synchronize `resetCell` / `resetOneCell` and the counter state.
+4. The sliding of `ProbMap` / `InfMap` / `ESDFMap` / `FreeCntMap` must stay consistent; do not slide only one of them.
+5. When modifying the log-odds semantics of `occupancy_buffer_`, you must simultaneously check `classifyProb`, `isKnownFree` / `isOccupied` / `isUnknown`, and `l_free` / `l_occ`.
+6. Cell types must keep the semantics of `UNKNOWN` / `KNOWN_FREE` / `OCCUPIED` / `OUT_OF_MAP` / `FRONTIER` stable.
+7. Do not casually change `resolution`, `inflation_resolution`, `map_size`, `fix_map_origin`, `virtual_ground_height`, `virtual_ceil_height`.
+8. `esdf_resolution` and `resolution` are not the same thing: ESDF is a `CounterMap`, whose resolution is reduced by `inflation_ratio`.
+9. When modifying `init()` / `initProbMap()`, you must check that the sliding initialization of all sub-maps is complete.
+10. Do not add high-frequency logs or full-map scans on hot paths.
+11. Do not introduce lock contention that would break real-time performance; do not casually change the granularity of existing mutexes.
+12. Do not enable commented-out or default-disabled `decay`, `frontier_extraction_en`, or `unk_inflation_en` branches on your own initiative.
 
-地图核心修改后至少执行用户允许范围内的静态检查，例如：
+After modifying the map core, at minimum run static checks within the scope permitted by the user, for example:
 
 ```bash
 grep -RIn "mapSliding\|slideAllMap\|resetCell\|resetOneCell\|ORIGIN_AT_CORNER\|occupancy_buffer_\|l_occ\|l_free" include/ src/
 ```
 
-如需构建，必须先请求用户确认。
+If a build is needed, you must first request user confirmation.
 
 ---
 
-## 7. ESDF / 2D 投影修改规范
+## 7. ESDF / 2D Projection Modification Rules
 
-涉及 `ESDFMap`、`Field2D`、`reduceMinZ`、`queryCell2D`、`buildField2D` 时必须遵守：
+When involving `ESDFMap`, `Field2D`, `reduceMinZ`, `queryCell2D`, `buildField2D`, you must comply:
 
-1. 区分 3D ESDF 与 2D 投影：ESDF 是带符号距离，2D 是 min-over-z 归约。
-2. `distance_buffer` 中占据为负、自由为正，不要反转符号。
-3. 不重写 Felzenszwalb 三趟 EDT 与符号合并，除非用户明确要求。
-4. `ESDFMap::resetLocalMap()` 不清 `distance_buffer`，更新盒外是陈旧值；所有查询必须先确认在更新盒内。
-5. `buildField2D()` 的 `origin` 是格角，`getUpdatedBbox()` 返回格心，必须保留半格回退。
-6. `queryCell2D()` 的 z 采样范围 = ESDF 更新盒 ∩ (`cur_odom_.z() + [projection.z_min, projection.z_max]`)。
-7. 修改 `projection.z_min` / `z_max` 时，必须同时检查 `esdf.local_update_box.z`。
-8. `Field2D::version()` 是发布门控，不要绕过。
-9. `projection.enable` 只控制是否计算；发布者由 `visualization.enable` 创建，不要混淆。
-10. `output_esdf` 二选一：`false` 发布 2D 栅格占用图，`true` 发布 2D 距离场点云。
-11. 投影层耗时优化必须先确认瓶颈是采样、ESDF 查询还是发布。
-12. 不引入会破坏实时性的高频日志。
+1. Distinguish 3D ESDF from 2D projection: ESDF is a signed distance, and 2D is a min-over-z reduction.
+2. In `distance_buffer`, occupied is negative and free is positive; do not invert the sign.
+3. Do not rewrite the Felzenszwalb three-pass EDT and sign merging, unless the user explicitly requests it.
+4. `ESDFMap::resetLocalMap()` does not clear `distance_buffer`; outside the update box the values are stale; all queries must first confirm they are within the update box.
+5. In `buildField2D()`, `origin` is the cell corner, while `getUpdatedBbox()` returns the cell center; you must retain the half-cell offset.
+6. The z sampling range of `queryCell2D()` = ESDF update box ∩ (`cur_odom_.z() + [projection.z_min, projection.z_max]`).
+7. When modifying `projection.z_min` / `z_max`, you must simultaneously check `esdf.local_update_box.z`.
+8. `Field2D::version()` is the publish gate; do not bypass it.
+9. `projection.enable` only controls whether computation happens; publishers are created according to `visualization.enable`; do not confuse the two.
+10. `output_esdf` is one of two choices: `false` publishes a 2D occupancy grid, `true` publishes a 2D distance field point cloud.
+11. Before optimizing projection-layer latency, you must first confirm whether the bottleneck is sampling, ESDF queries, or publishing.
+12. Do not introduce high-frequency logs that would break real-time performance.
 
-ESDF / 投影修改后至少做静态检查：
+After ESDF / projection modifications, at minimum run static checks:
 
 ```bash
 grep -RIn "updateESDF3D\|getUpdatedBbox\|queryCell2D\|buildField2D\|reduceMinZ\|Field2D\|projection\|esdf_resolution" include/ src/ config/
 ```
 
-构建前必须先获得用户许可。
+You must obtain user permission before building.
 
 ---
 
-## 8. 概率更新 / 射线投射修改规范
+## 8. Probability Update / Ray Casting Modification Rules
 
-涉及 `RayCaster`、`raycastProcess`、hit/miss 更新、decay 时必须遵守：
+When involving `RayCaster`, `raycastProcess`, hit/miss updates, decay, you must comply:
 
-1. 不改变点云输入 topic、odom topic、消息类型，除非用户明确要求。
-2. 不随意改变回调频率、QoS、callback group，以及入口节点使用 `MultiThreadedExecutor` 的前提。
-3. `p_hit` / `p_miss` / `p_occ` / `p_free` / `l_*` 是一组联动物理量，不能单独改一个而不检查阈值。
-4. `batch_update_size` 控制攒帧，改大增加延迟；当前默认 1，不要无理由改大。
-5. `ray_range`、`raycasting.local_update_box`、`virtual_ground_height` / `virtual_ceil_height` 与近处障碍处理强相关。
-6. 修改 decay 时必须明确 `keep_time` / `clear_time` / active list 的关系。
-7. decay 时间戳必须是 `double` 秒，不能退化为 float。
-8. 动态障碍清除优先检查 decay 与 active 维护，不盲目调 hit/miss。
-9. 不在 callback 中打印高频详细日志。
-10. 修改点云处理时，必须确认下游使用的 frame、stamp、topic 不变。
+1. Do not change the point cloud input topic, odom topic, or message types, unless the user explicitly requests it.
+2. Do not casually change callback frequency, QoS, callback groups, or the premise that the entry point uses `MultiThreadedExecutor`.
+3. `p_hit` / `p_miss` / `p_occ` / `p_free` / `l_*` are a set of coupled physical quantities; you cannot change one alone without checking the thresholds.
+4. `batch_update_size` controls frame accumulation; increasing it adds latency; the current default is 1, do not increase it without reason.
+5. `ray_range`, `raycasting.local_update_box`, `virtual_ground_height` / `virtual_ceil_height` are strongly related to near-obstacle handling.
+6. When modifying decay, you must clarify the relationship among `keep_time` / `clear_time` / the active list.
+7. Decay timestamps must be `double` seconds; they must not degrade to float.
+8. For dynamic obstacle clearing, prioritize checking decay and active maintenance; do not blindly tune hit/miss.
+9. Do not print high-frequency detailed logs in callbacks.
+10. When modifying point cloud processing, you must confirm that the frame, stamp, and topic used downstream remain unchanged.
 
-概率更新 / 射线修改后至少做静态检查：
+After probability update / ray modifications, at minimum run static checks:
 
 ```bash
 grep -RIn "raycastProcess\|p_hit\|p_miss\|l_occ\|l_free\|batch_update_size\|decay\|applyDecay\|local_update_box\|virtual_ground" include/ src/ config/
 ```
 
-构建前必须先获得用户许可。
+You must obtain user permission before building.
 
 ---
 
-## 9. ROGMap / 地图修改规范
+## 9. ROGMap / Map Modification Rules
 
-涉及 ROGMap、ProjectionLayer、ESDF、占据栅格、decay、栅格分类时必须遵守：
+When involving ROGMap, ProjectionLayer, ESDF, occupancy grid, decay, cell classification, you must comply:
 
-1. 区分 occupancy、ESDF、projection、inflate、active window。
-2. 修改 decay 时必须明确 hit/miss/decay 的关系。
-3. 动态障碍清除优先检查 decay 与 active 维护，不盲目调 hit/miss。
-4. 投影层耗时优化必须先确认瓶颈是遍历、邻域、内存访问还是通信。
-5. 栅格类型分类要保持 `KNOWN_FREE` / `OCCUPIED` / `UNKNOWN` / `OUT_OF_MAP` 语义稳定。
-6. 不随意改变 map resolution、frame_id、map_size。
-7. 不增加无用调试日志。
-8. 参数加载逻辑必须清楚，不保留无意义 fallback，除非用户要求。
-9. 修改 decay 时，若用户要求“min 内保持、max 衰减到 free”，不得额外引入多余 decay_time 概念。
+1. Distinguish occupancy, ESDF, projection, inflate, and active window.
+2. When modifying decay, you must clarify the relationship among hit/miss/decay.
+3. For dynamic obstacle clearing, prioritize checking decay and active maintenance; do not blindly tune hit/miss.
+4. Before optimizing projection-layer latency, you must first confirm whether the bottleneck is traversal, neighborhood, memory access, or communication.
+5. Cell type classification must keep the semantics of `KNOWN_FREE` / `OCCUPIED` / `UNKNOWN` / `OUT_OF_MAP` stable.
+6. Do not casually change map resolution, frame_id, or map_size.
+7. Do not add useless debug logs.
+8. Parameter loading logic must be clear; do not retain meaningless fallbacks, unless the user requests it.
+9. When modifying decay, if the user requests "keep within min, decay to free at max", you must not introduce an extra redundant decay_time concept.
 
-ROGMap 修改后至少做静态检查：
+After ROGMap modifications, at minimum run static checks:
 
 ```bash
 grep -RIn "decay\|hit\|miss\|active\|projection\|esdf\|occupancy" include/ src/ config/
 ```
 
-构建前必须先获得用户许可。
+You must obtain user permission before building.
 
 ---
 
-## 10. ROS 2 封装 / 发布链路修改规范
+## 10. ROS 2 Wrapper / Publishing Pipeline Modification Rules
 
-涉及 `rog_map_ros2.hpp`、`publishProj2D`、`publishESDF`、回调组时必须遵守：
+When involving `rog_map_ros2.hpp`, `publishProj2D`, `publishESDF`, callback groups, you must comply:
 
-1. `ROGMapROS` 是 header-only 类，修改后所有 include 它的入口都要一起检查。
-2. 当前构建定义 `USE_ROS2`，`rog_map_ros1.hpp` 整体被宏包住，不参与当前编译；不要只改一边就假定两边一致。
-3. 不改变已有 topic 名、消息类型、frame_id、stamp 语义，除非用户明确要求。
-4. 订阅 QoS 为 `best_effort / keep_last(1) / volatile`，发布 QoS 为 `reliable / keep_last(1) / volatile`；修改前说明影响。
-5. odom / cloud / update timer / viz timer 分属 `MutuallyExclusive` callback group，入口节点必须使用 `MultiThreadedExecutor`。
-6. `updateCallback` 是 1 ms 定时器，负责建图与同步发布；不要在回调内新增阻塞操作。
-7. `publishProj2D()` / `publishESDF()` 的版本门控是“生成一帧发一帧”，不要改回定时器重复发。
-8. 发布者是否创建受 `visualization.enable` 控制，使用前必须判空。
-9. `frame_id` 只给消息贴标签，rog_map 不做 TF 变换；不要假设它和 odom 实际 frame 一致。
-10. `pub_odom_tf` 默认关闭，避免与 FAST-LIO 的 TF 冲突。
-11. 不擅自修改 launch 组合方式、QoS、timer、callback group。
+1. `ROGMapROS` is a header-only class; after modification, all entry points that include it must be checked together.
+2. The current build defines `USE_ROS2`, and `rog_map_ros1.hpp` is entirely wrapped in macros and not part of the current compilation; do not modify only one side and assume both are consistent.
+3. Do not change existing topic names, message types, frame_id, or stamp semantics, unless the user explicitly requests it.
+4. Subscription QoS is `best_effort / keep_last(1) / volatile`, and publication QoS is `reliable / keep_last(1) / volatile`; explain the impact before modifying.
+5. odom / cloud / update timer / viz timer belong to separate `MutuallyExclusive` callback groups; the entry node must use a `MultiThreadedExecutor`.
+6. `updateCallback` is a 1 ms timer responsible for mapping and synchronous publishing; do not add blocking operations inside the callback.
+7. The version gating of `publishProj2D()` / `publishESDF()` is "publish one frame per generated frame"; do not change it back to repeated timer-based publishing.
+8. Whether publishers are created is controlled by `visualization.enable`; you must check for null before use.
+9. `frame_id` only labels the message; rog_map does not perform TF transforms; do not assume it matches the actual odom frame.
+10. `pub_odom_tf` is disabled by default to avoid conflicting with FAST-LIO's TF.
+11. Do not modify the launch composition, QoS, timers, or callback groups on your own initiative.
 
-ROS 2 封装修改后至少做静态检查：
+After ROS 2 wrapper modifications, at minimum run static checks:
 
 ```bash
 grep -RIn "create_publisher\|create_subscription\|create_wall_timer\|CallbackGroup\|publishProj2D\|publishESDF\|frame_id\|pub_qos\|QoS" include/ src/ Apps/ launch/
 ```
 
-构建前必须先获得用户许可。
+You must obtain user permission before building.
 
 ---
 
-## 11. Launch / 构建修改规范
+## 11. Launch / Build Modification Rules
 
-涉及 launch、入口节点、CMake、编译宏时必须遵守：
+When involving launch, the entry node, CMake, compile macros, you must comply:
 
-1. 确认节点是否由 `launch/rog_map.launch.py` 启动，以及 `config_name` 的解析路径。
-2. 入口 `Apps/rog_map_node.cpp` 通过 `ROOT_DIR + "config/" + config_name` 读取配置，不依赖 install。
-3. `config_name` 只是文件名，不要传绝对路径或把参数塞进 launch 之外。
-4. 修改 launch 时必须确认参数名与 `Apps/rog_map_node.cpp` 的 `declare_parameter` 一致。
-5. 当前 `CMakeLists.txt` 定义 `-DUSE_ROS2` 和 `-DORIGIN_AT_CORNER`；不要随意切换。
-6. `src/*.cpp` 与 `include/*.h(.hpp/.cpp)` 被 `GLOB_RECURSE` 进静态库；新增文件注意不要被重复编入。
-7. `Apps/` 下的入口单独 `add_executable`，不要放进 `src/`。
-8. 编译选项含 `-Werror=unused-variable` / `-Werror=return-type`，新增代码必须保持无警告。
-9. `ros/` 下的 ROS 1 / ROS 2 备用构建文件不是当前生效路径，修改前先确认用户意图。
-10. 不擅自替换官方 launch 或构建方式，除非用户明确要求。
+1. Confirm whether the node is started by `launch/rog_map.launch.py`, and the resolution path of `config_name`.
+2. The entry point `Apps/rog_map_node.cpp` reads the config via `ROOT_DIR + "config/" + config_name`, independent of install.
+3. `config_name` is just a filename; do not pass an absolute path or stuff parameters outside launch.
+4. When modifying launch, you must confirm that parameter names are consistent with `declare_parameter` in `Apps/rog_map_node.cpp`.
+5. The current `CMakeLists.txt` defines `-DUSE_ROS2` and `-DORIGIN_AT_CORNER`; do not switch them casually.
+6. `src/*.cpp` and `include/*.h(.hpp/.cpp)` are globbed into the static library via `GLOB_RECURSE`; when adding files, make sure they are not compiled in multiple times.
+7. Entry points under `Apps/` must be `add_executable` separately; do not put them in `src/`.
+8. Compile options include `-Werror=unused-variable` / `-Werror=return-type`; new code must remain warning-free.
+9. The ROS 1 / ROS 2 backup build files under `ros/` are not the currently active path; confirm the user's intent before modifying them.
+10. Do not replace the official launch or build method on your own initiative, unless the user explicitly requests it.
 
-Launch / 构建修改后至少做静态检查：
+After launch / build modifications, at minimum run static checks:
 
 ```bash
 grep -RIn "config_name\|declare_parameter\|add_definitions\|USE_ROS2\|ORIGIN_AT_CORNER\|GLOB_RECURSE\|add_executable" launch/ Apps/ CMakeLists.txt ros/
 ```
 
-构建前必须先获得用户许可。
+You must obtain user permission before building.
 
 ---
 
-## 12. 参数修改规范
+## 12. Parameter Modification Rules
 
-涉及 yaml、`Config` loader、默认值时必须遵守：
+When involving yaml, the `Config` loader, or default values, you must comply:
 
-1. 不保留无意义 fallback，如果用户明确要求参数必须配置。
-2. 参数名要和 yaml 一致，`Config` loader 的 key 必须能对上 `config/rog_map.yaml`。
-3. 删除参数时必须删除读取、默认值、文档和 yaml。
-4. 修改默认值必须说明原因。
-5. 已验证建图参数改动必须写入记录文件。
-6. 不擅自把硬编码改为参数，除非用户明确要求。
-7. 不擅自删除现有参数兼容性，除非用户明确要求。
-8. 新增参数必须同时更新 `config.hpp` 的 `LoadParam` 与 `config/rog_map.yaml`，不要只改一边。
-9. `resolution`、`inflation_resolution`、`esdf_resolution` 之间存在换算关系，不能孤立调整。
-10. 修改 `projection.z_min` / `z_max` 时必须检查 `esdf.local_update_box.z`；修改 `output_esdf` 时必须说明发布 topic 变化。
-
----
-
-## 13. ROS 话题 / 消息接口修改规范
-
-涉及 topic、frame、stamp、消息类型、发布开关时必须遵守：
-
-1. 先确认消息类型、frame_id、stamp 语义，再改发布或订阅。
-2. 保持旧 topic 兼容，除非用户明确要求。
-3. 修改消息字段或发布开关时必须同步：
-   - 发布端
-   - 订阅端与下游使用方
-   - launch / yaml 开关
-   - 文档与记录
-4. 不要只改发布，不改订阅。
-5. 不要只改订阅，不检查下游。
-6. 不要只改 topic 名，不改 yaml 与下游配置。
-7. 对 QoS / frame / stamp 的修改必须写入记录文件。
-8. 新接口接入建议分阶段：
-   - 先发布并记录
-   - 再接入下游
-   - 最后修改使用逻辑
+1. Do not retain meaningless fallbacks if the user explicitly requests that a parameter must be configured.
+2. Parameter names must match the yaml; the keys of the `Config` loader must correspond to `config/rog_map.yaml`.
+3. When deleting a parameter, you must delete the reading, default value, documentation, and yaml entry.
+4. When modifying a default value, you must explain the reason.
+5. Changes to already-validated mapping parameters must be written into the record file.
+6. Do not casually turn hardcoding into parameters, unless the user explicitly requests it.
+7. Do not casually remove existing parameter compatibility, unless the user explicitly requests it.
+8. New parameters must update both `LoadParam` in `config.hpp` and `config/rog_map.yaml`; do not modify only one side.
+9. `resolution`, `inflation_resolution`, and `esdf_resolution` have a conversion relationship; they cannot be adjusted in isolation.
+10. When modifying `projection.z_min` / `z_max`, you must check `esdf.local_update_box.z`; when modifying `output_esdf`, you must explain the change in published topics.
 
 ---
 
-## 14. 静态检查与命令限制
+## 13. ROS Topic / Message Interface Modification Rules
 
-允许优先运行：
+When involving topics, frames, stamps, message types, or publish switches, you must comply:
+
+1. First confirm the message type, frame_id, and stamp semantics, then change publications or subscriptions.
+2. Maintain compatibility with old topics, unless the user explicitly requests otherwise.
+3. When modifying message fields or publish switches, you must synchronize:
+   - The publisher
+   - The subscriber and downstream consumers
+   - launch / yaml switches
+   - Documentation and records
+4. Do not modify only the publisher without modifying the subscriber.
+5. Do not modify only the subscriber without checking downstream.
+6. Do not modify only the topic name without modifying yaml and downstream configuration.
+7. Modifications to QoS / frame / stamp must be written into the record file.
+8. New interface integration is recommended to be staged:
+   - Publish and record first
+   - Then connect downstream
+   - Finally modify the usage logic
+
+---
+
+## 14. Static Checks and Command Restrictions
+
+Prefer running:
 
 ```bash
 git status
@@ -543,11 +543,11 @@ grep -RIn "<keyword>" .
 rg "<keyword>"
 find . -name "*.yaml" -o -name "*.py"
 python3 - <<'PY'
-# 静态解析脚本
+# static parsing script
 PY
 ```
 
-XML 检查可使用：
+XML checks may use:
 
 ```bash
 python3 - <<'PY'
@@ -562,8 +562,8 @@ for f in Path(".").rglob("*.xml"):
 PY
 ```
 
-YAML 检查可使用 Python 解析，但不得触发构建或代码生成。  
-Python launch 文件可用 `ast.parse` 做语法检查，不得生成字节码或触发运行时依赖：
+YAML checks may use Python parsing, but must not trigger builds or code generation.
+Python launch files may be syntax-checked with `ast.parse`, without generating bytecode or triggering runtime dependencies:
 
 ```bash
 python3 - <<'PY'
@@ -578,7 +578,7 @@ for f in Path("launch").rglob("*.py"):
 PY
 ```
 
-禁止在未获用户允许前运行构建命令：
+Do not run build commands before obtaining user permission:
 
 ```bash
 colcon build
@@ -594,7 +594,7 @@ npm run build
 yarn build
 ```
 
-无论是否获得构建许可，始终禁止提交类和版本控制写操作：
+Regardless of whether build permission is obtained, commit-type and version-control write operations are always forbidden:
 
 ```bash
 git add
@@ -611,101 +611,101 @@ gh pr merge
 gh release create
 ```
 
-如果用户明确允许构建，构建后必须记录：
+If the user explicitly allows a build, you must record after the build:
 
-1. 构建命令。
-2. 构建是否通过。
-3. 失败关键日志。
-4. 是否是本次修改导致。
+1. The build command.
+2. Whether the build passed.
+3. Key failure logs.
+4. Whether it was caused by this modification.
 
 ---
 
-## 15. 最终输出格式
+## 15. Final Output Format
 
-每次完成后，向用户输出结果摘要；不要输出 writingplans 式计划说明或测试计划说明：
+After each task is complete, output a result summary to the user; do not output writingplans-style plan descriptions or test plan descriptions:
 
 ```md
-## 修改摘要
+## Modification Summary
 
-## 修改文件
+## Modified Files
 
-## 行为保持说明
+## Behavior-Preservation Notes
 
-## 有意改变的行为
+## Intentionally Changed Behavior
 
-## 检查结果
+## Check Results
 
-## 改造记录
+## Refactor Record
 
-## 未解决问题
+## Unresolved Issues
 
 ## Final Result
 
 PASS / NEEDS_FIX
 ```
 
-如果没有执行构建，必须明确写：
+If no build was executed, you must explicitly write:
 
 ```text
-未执行构建：AGENTS.md 禁止在未获用户明确许可前运行构建命令。
+No build was executed: AGENTS.md prohibits running build commands without the user's explicit permission.
 ```
 
 ---
 
-## 16. 禁止事项汇总
+## 16. Summary of Prohibitions
 
-除非用户明确要求，否则禁止：
+Unless the user explicitly requests otherwise, it is forbidden to:
 
-1. 大规模重构。
-2. 删除历史注释分支。
-3. 改动多个无关模块。
-4. 修改已验证的建图/发布策略。
-5. 添加复杂新框架。
-6. 添加大量 debug 输出。
-7. 修改 topic / frame / QoS / 消息语义。
-8. 修改参数默认值。
-9. 修改 launch 组合方式。
-10. 把未验证推断写成确定事实。
-11. 未获许可执行构建。
-12. 以“清理”为名删除仍可能复用的验证逻辑。
-13. 将单模块任务扩展为全仓库重构。
-14. 在未记录的情况下修改行为优先级。
-15. 使用 writingplans 或类似计划说明工具。
-16. 执行任何 `git add` / `git commit` / `git push` / 合并 / 标签 / 发布等提交类操作。
+1. Perform large-scale refactoring.
+2. Delete historical commented-out branches.
+3. Modify multiple unrelated modules.
+4. Modify already-validated mapping/publishing strategy.
+5. Add complex new frameworks.
+6. Add large amounts of debug output.
+7. Modify topic / frame / QoS / message semantics.
+8. Modify parameter default values.
+9. Modify the launch composition.
+10. State unverified inferences as established fact.
+11. Execute a build without permission.
+12. Delete still-reusable validation logic under the name of "cleanup".
+13. Expand a single-module task into a full-repository refactor.
+14. Modify behavior priorities without recording it.
+15. Use writingplans or similar plan-description tools.
+16. Execute any `git add` / `git commit` / `git push` / merge / tag / release or other commit-type operations.
 
 ---
 
-## 17. 可选的内部阶段化工作方式
+## 17. Optional Internal Phased Working Method
 
-对于复杂任务，可以在内部按阶段拆分，但不得使用 writingplans 输出长篇计划说明：
+For complex tasks, you may split them into phases internally, but you must not use writingplans to output lengthy plan descriptions:
 
 ```text
-Step 1：职责边界和残余清理
-Step 2：数据结构 / 配置字段
-Step 3：概率更新 / 射线 / 膨胀接入
-Step 4：ESDF / 2D 投影接入
-Step 5：ROS 发布 / 异常处理
-Step 6：审计和清理
+Step 1: Responsibility boundaries and leftover cleanup
+Step 2: Data structures / config fields
+Step 3: Probability update / ray / inflation integration
+Step 4: ESDF / 2D projection integration
+Step 5: ROS publishing / exception handling
+Step 6: Audit and cleanup
 ```
 
-阶段拆分只用于控制修改风险。  
-用户与 Agent 已经商讨清楚后，应直接修改代码；完成后再给出摘要、检查结果和风险说明。
+Phase splitting is only used to control modification risk.
+Once the user and Agent have discussed clearly, modify the code directly; after completion, provide the summary, check results, and risk description.
 
 ---
 
-## 18. 当前项目已知偏好
+## 18. Known Project Preferences
 
-用户偏好：
+User preferences:
 
-1. 最小改动。
-2. 少新增变量、函数、类。
-3. 不整体重构。
-4. 不增加无用调试。
-5. 先分析问题，再列约束，再给方案，再给风险和验收。
-6. 复杂任务使用 Explorer → Modifier → Auditor 流程。
-7. 构建必须先询问用户。
-8. 输出应明确哪些行为保持不变、哪些行为被有意改变。
-9. 建图行为以当前 `config/rog_map.yaml` 与已验证代码路径为准，不按理论重新设计。
-10. 对 ROGMap、ESDF、2D 投影、点云回调的改造必须保持实时性和通信链路稳定。
-11. 不使用 writingplans 做计划说明、改造计划说明或测试计划说明。
-12. 禁止任何提交类操作，Agent 只修改工作区文件，不暂存、不提交、不推送。
+1. Minimal changes.
+2. Few new variables, functions, classes.
+3. No wholesale refactoring.
+4. No useless debugging additions.
+5. Analyze the problem first, then list constraints, then give the approach, then give risks and acceptance criteria.
+6. Use the Explorer → Modifier → Auditor workflow for complex tasks.
+7. Must ask the user before building.
+8. Output should clearly state which behaviors remain unchanged and which are intentionally changed.
+9. Mapping behavior is based on the current `config/rog_map.yaml` and validated code paths; do not redesign based on theory.
+10. Modifications to ROGMap, ESDF, 2D projection, and point cloud callbacks must preserve real-time performance and communication pipeline stability.
+11. Do not use writingplans for plan descriptions, refactor plan descriptions, or test plan descriptions.
+12. Any commit-type operation is forbidden; the Agent only modifies working-tree files and does not stage, commit, or push.
